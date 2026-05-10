@@ -1,0 +1,67 @@
+{
+  "providers": {
+    "deepseek": {
+      "name": "DeepSeek",
+      "base_url": "https://api.deepseek.com/v1",
+      "api_type": "openai",
+      "models": [
+        {
+          "id": "deepseek-chat",
+          "name": "DeepSeek Chat",
+          "context_window": 32768,
+          "max_output": 4096
+        },
+        {
+          "id": "deepseek-coder",
+          "name": "DeepSeek Coder",
+          "context_window": 32768,
+          "max_output": 4096
+        }
+      ]
+    },
+    "dashscope": {
+      "name": "通义千问",
+      "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+      "api_type": "openai",
+      "models": [
+        {
+          "id": "qwen-turbo",
+          "name": "Qwen Turbo",
+          "context_window": 8192,
+          "max_output": 2048
+        },
+        {
+          "id": "qwen-plus",
+          "name": "Qwen Plus",
+          "context_window": 32768,
+          "max_output": 8192
+        },
+        {
+          "id": "qwen-max",
+          "name": "Qwen Max",
+          "context_window": 32768,
+          "max_output": 8192
+        }
+      ]
+    },
+    "openai": {
+      "name": "OpenAI",
+      "base_url": "https://api.openai.com/v1",
+      "api_type": "openai",
+      "models": [
+        {
+          "id": "gpt-4o",
+          "name": "GPT-4o",
+          "context_window": 128000,
+          "max_output": 16384
+        },
+        {
+          "id": "gpt-4o-mini",
+          "name": "GPT-4o Mini",
+          "context_window": 128000,
+          "max_output": 16384
+        }
+      ]
+    }
+  }
+}

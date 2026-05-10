@@ -1,8 +1,9 @@
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.orm import DeclarativeBase
-from app.config import settings
+from agent.config.settings import get_settings
 
-DATABASE_URL = f"sqlite+aiosqlite:///{settings.db_path}"
+settings = get_settings()
+DATABASE_URL = settings.database.url
 
 engine = create_async_engine(DATABASE_URL, echo=False)
 async_session = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)

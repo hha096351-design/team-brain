@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧大脑 - 设置</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <nav class="bg-white shadow-sm p-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold flex items-center gap-2">
+                <span class="text-2xl">🧠</span><span>智慧大脑</span>
+            </h1>
+            <div class="flex items-center gap-4">
+                <a href="/" class="text-gray-600 hover:text-blue-600">聊天</a>
+                <a href="/dashboard" class="text-gray-600 hover:text-blue-600">看板</a>
+                <a href="/knowledge" class="text-gray-600 hover:text-blue-600">知识库</a>
+                <a href="/submissions" class="text-gray-600 hover:text-blue-600">成果提交</a>
+                <a href="/settings" class="text-blue-600 font-medium">设置</a>
+                <span class="text-sm text-gray-700 ml-2">{{ user.display_name }}</span>
+                <button onclick="logout()" class="text-sm text-red-500 hover:text-red-700">退出</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto p-4 max-w-4xl">
+        <h2 class="text-2xl font-bold text-gray-800 mb-6">设置</h2>
+
+        <div class="space-y-6">
+            <!-- 个人信息 -->
+            <div class="bg-white rounded-lg shadow-sm p-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">个人信息</h3>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">用户名</label>
+                        <input type="text" class="w-full p-2 border border-gray-300 rounded-lg bg-gray-100" value="{{ user.username }}" disabled>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">显示名称</label>
+                        <input type="text" class="w-full p-2 border border-gray-300 rounded-lg" value="{{ user.display_name }}" disabled>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">角色</label>
+                        <input type="text" class="w-full p-2 border border-gray-300 rounded-lg bg-gray-100" value="{{ user.role }}" disabled>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 修改密码 -->
+            <div class="bg-white rounded-lg shadow-sm p-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">修改密码</h3>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">当前密码</label>
+                        <input id="old-password" type="password" class="w-full p-2 border border-gray-300 rounded-lg" placeholder="输入当前密码">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">新密码</label>
+                        <input id="new-password" type="password" class="w-full p-2 border border-gray-300 rounded-lg" placeholder="输入新密码">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">确认新密码</label>
+                        <input id="confirm-password" type="password" class="w-full p-2 border border-gray-300 rounded-lg" placeholder="再次输入新密码">
+                    </div>
+                    <div id="pwd-msg" class="hidden text-sm"></div>
+                    <button onclick="changePassword()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">修改密码</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function changePassword() {
+            const oldPwd = document.getElementById('old-password').value;
+            const newPwd = document.getElementById('new-password').value;
+            const confirmPwd = document.getElementById('confirm-password').value;
+            const msgEl = document.getElementById('pwd-msg');
+
+            if (!oldPwd || !newPwd) {
+                msgEl.textContent = '请填写完整';
+                msgEl.className = 'text-sm text-red-600';
+                msgEl.classList.remove('hidden');
+                return;
+            }
+            if (newPwd !== confirmPwd) {
+                msgEl.textContent = '两次输入的新密码不一致';
+                msgEl.className = 'text-sm text-red-600';
+                msgEl.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/auth/change-password', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ old_password: oldPwd, new_password: newPwd }),
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    msgEl.textContent = '密码修改成功';
+                    msgEl.className = 'text-sm text-green-600';
+                    document.getElementById('old-password').value = '';
+                    document.getElementById('new-password').value = '';
+                    document.getElementById('confirm-password').value = '';
+                } else {
+                    msgEl.textContent = data.detail || '修改失败';
+                    msgEl.className = 'text-sm text-red-600';
+                }
+            } catch (err) {
+                msgEl.textContent = '网络错误';
+                msgEl.className = 'text-sm text-red-600';
+            }
+            msgEl.classList.remove('hidden');
+        }
+
+        async function logout() { await fetch('/api/auth/logout', {method:'POST'}); window.location.href='/login'; }
+    </script>
+</body>
+</html>

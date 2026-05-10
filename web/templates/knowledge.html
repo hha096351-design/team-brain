@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧大脑 - 知识库</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <nav class="bg-white shadow-sm p-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold flex items-center gap-2">
+                <span class="text-2xl">🧠</span><span>智慧大脑</span>
+            </h1>
+            <div class="flex items-center gap-4">
+                <a href="/" class="text-gray-600 hover:text-blue-600">聊天</a>
+                <a href="/dashboard" class="text-gray-600 hover:text-blue-600">看板</a>
+                <a href="/knowledge" class="text-blue-600 font-medium">知识库</a>
+                <a href="/submissions" class="text-gray-600 hover:text-blue-600">成果提交</a>
+                <a href="/settings" class="text-gray-600 hover:text-blue-600">设置</a>
+                <span class="text-sm text-gray-700 ml-2">{{ user.display_name }}</span>
+                <button onclick="logout()" class="text-sm text-red-500 hover:text-red-700">退出</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto p-4 max-w-6xl">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold text-gray-800">知识库</h2>
+            <div class="flex gap-2">
+                <select id="scope-filter" onchange="loadItems()" class="p-2 border rounded-lg text-sm">
+                    <option value="">全部范围</option>
+                    <option value="public">公共知识库</option>
+                    <option value="personal">个人知识库</option>
+                </select>
+                <input id="search-input" type="text" placeholder="搜索..." class="p-2 border rounded-lg text-sm w-48" onkeyup="if(event.key==='Enter')loadItems()">
+                <button onclick="showUpload()" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">上传文件</button>
+                <button onclick="showCreateNote()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">新建笔记</button>
+            </div>
+        </div>
+
+        <!-- 分类标签 -->
+        <div id="category-tags" class="flex flex-wrap gap-2 mb-4"></div>
+
+        <!-- 条目列表 -->
+        <div id="items-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="bg-white rounded-lg shadow-sm p-4 text-center text-gray-500 col-span-3">加载中...</div>
+        </div>
+    </div>
+
+    <!-- 上传弹窗 -->
+    <div id="upload-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 w-full max-w-lg mx-4">
+            <h3 class="text-lg font-bold mb-4">上传文件到知识库</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">标题</label>
+                    <input id="upload-title" type="text" class="w-full p-2 border rounded-lg" placeholder="文件标题">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">描述</label>
+                    <textarea id="upload-desc" class="w-full p-2 border rounded-lg h-20" placeholder="文件描述"></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">分类</label>
+                    <input id="upload-category" type="text" class="w-full p-2 border rounded-lg" placeholder="如: 技术文档、设计稿、PPT">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">范围</label>
+                    <select id="upload-scope" class="w-full p-2 border rounded-lg">
+                        <option value="personal">个人知识库</option>
+                        <option value="public">公共知识库</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">文件</label>
+                    <input id="upload-file" type="file" class="w-full p-2 border rounded-lg">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 mt-6">
+                <button onclick="hideUpload()" class="px-4 py-2 bg-gray-300 rounded-lg hover:bg-gray-400">取消</button>
+                <button onclick="doUpload()" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">上传</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新建笔记弹窗 -->
+    <div id="note-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 w-full max-w-lg mx-4">
+            <h3 class="text-lg font-bold mb-4">新建笔记</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">标题</label>
+                    <input id="note-title" type="text" class="w-full p-2 border rounded-lg" placeholder="笔记标题">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">内容</label>
+                    <textarea id="note-content" class="w-full p-2 border rounded-lg h-40" placeholder="笔记内容"></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">分类</label>
+                    <input id="note-category" type="text" class="w-full p-2 border rounded-lg" placeholder="分类">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">范围</label>
+                    <select id="note-scope" class="w-full p-2 border rounded-lg">
+                        <option value="personal">个人知识库</option>
+                        <option value="public">公共知识库</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 mt-6">
+                <button onclick="hideCreateNote()" class="px-4 py-2 bg-gray-300 rounded-lg hover:bg-gray-400">取消</button>
+                <button onclick="createNote()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">创建</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 详情弹窗 -->
+    <div id="detail-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 w-full max-w-2xl mx-4 max-h-[80vh] overflow-y-auto">
+            <div class="flex justify-between items-start mb-4">
+                <h3 id="detail-title" class="text-lg font-bold"></h3>
+                <button onclick="hideDetail()" class="text-gray-400 hover:text-gray-600 text-xl">&times;</button>
+            </div>
+            <div id="detail-content"></div>
+        </div>
+    </div>
+
+    <script>
+        async function loadItems() {
+            const scope = document.getElementById('scope-filter').value;
+            const keyword = document.getElementById('search-input').value;
+            let url = '/api/knowledge/items?';
+            if (scope) url += `scope=${scope}&`;
+            if (keyword) url += `keyword=${keyword}&`;
+
+            try {
+                const res = await fetch(url);
+                const items = await res.json();
+                renderItems(items);
+                loadCategories();
+            } catch (err) {
+                console.error('加载失败:', err);
+            }
+        }
+
+        async function loadCategories() {
+            try {
+                const res = await fetch('/api/knowledge/categories');
+                const cats = await res.json();
+                const container = document.getElementById('category-tags');
+                container.innerHTML = cats.map(c =>
+                    `<button onclick="filterByCategory('${c}')" class="px-3 py-1 bg-gray-200 text-gray-700 rounded-full text-sm hover:bg-blue-100 hover:text-blue-700">${c}</button>`
+                ).join('');
+            } catch (err) {}
+        }
+
+        function filterByCategory(cat) {
+            document.getElementById('search-input').value = cat;
+            loadItems();
+        }
+
+        function renderItems(items) {
+            const list = document.getElementById('items-list');
+            if (items.length === 0) {
+                list.innerHTML = '<div class="bg-white rounded-lg shadow-sm p-8 text-center text-gray-500 col-span-3">暂无知识库条目</div>';
+                return;
+            }
+            list.innerHTML = items.map(item => `
+                <div class="bg-white rounded-lg shadow-sm p-4 hover:shadow-md transition-shadow cursor-pointer" onclick="showDetail(${item.id})">
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="font-semibold text-gray-800">${item.title}</h3>
+                        <span class="px-2 py-1 text-xs rounded-full ${item.scope === 'public' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'}">${item.scope === 'public' ? '公共' : '个人'}</span>
+                    </div>
+                    <p class="text-gray-600 text-sm mb-3 line-clamp-2">${item.description || '无描述'}</p>
+                    <div class="flex items-center justify-between text-sm text-gray-500">
+                        <span>${item.category || '未分类'}</span>
+                        <span>${item.file_type ? '📎 ' + item.file_type : '📝'}</span>
+                    </div>
+                    ${item.tags && item.tags.length > 0 ? `<div class="mt-2 flex flex-wrap gap-1">${item.tags.map(t => `<span class="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">${t}</span>`).join('')}</div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        async function showDetail(id) {
+            const res = await fetch(`/api/knowledge/items/${id}`);
+            const item = await res.json();
+            document.getElementById('detail-title').textContent = item.title;
+            let html = `
+                <div class="space-y-3">
+                    <div><span class="font-medium">范围:</span> ${item.scope === 'public' ? '公共知识库' : '个人知识库'}</div>
+                    ${item.description ? `<div><span class="font-medium">描述:</span><p class="mt-1 text-gray-600">${item.description}</p></div>` : ''}
+                    ${item.category ? `<div><span class="font-medium">分类:</span> ${item.category}</div>` : ''}
+                    ${item.file_type ? `<div><span class="font-medium">文件类型:</span> ${item.file_type}</div>` : ''}
+                    ${item.file_size ? `<div><span class="font-medium">文件大小:</span> ${(item.file_size / 1024).toFixed(1)} KB</div>` : ''}
+                    <div><span class="font-medium">创建时间:</span> ${item.created_at}</div>
+            `;
+            if (item.file_path) {
+                html += `<div class="mt-4"><a href="/api/knowledge/download/${item.id}" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 inline-block">下载附件</a></div>`;
+            }
+            html += '</div>';
+            document.getElementById('detail-content').innerHTML = html;
+            document.getElementById('detail-modal').classList.remove('hidden');
+            document.getElementById('detail-modal').classList.add('flex');
+        }
+
+        function hideDetail() {
+            document.getElementById('detail-modal').classList.add('hidden');
+            document.getElementById('detail-modal').classList.remove('flex');
+        }
+
+        function showUpload() { document.getElementById('upload-modal').classList.remove('hidden'); document.getElementById('upload-modal').classList.add('flex'); }
+        function hideUpload() { document.getElementById('upload-modal').classList.add('hidden'); document.getElementById('upload-modal').classList.remove('flex'); }
+        function showCreateNote() { document.getElementById('note-modal').classList.remove('hidden'); document.getElementById('note-modal').classList.add('flex'); }
+        function hideCreateNote() { document.getElementById('note-modal').classList.add('hidden'); document.getElementById('note-modal').classList.remove('flex'); }
+
+        async function doUpload() {
+            const title = document.getElementById('upload-title').value.trim();
+            const file = document.getElementById('upload-file').files[0];
+            if (!title || !file) { alert('请填写标题并选择文件'); return; }
+
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('title', title);
+            formData.append('description', document.getElementById('upload-desc').value);
+            formData.append('category', document.getElementById('upload-category').value);
+            formData.append('scope', document.getElementById('upload-scope').value);
+            formData.append('tags', '[]');
+
+            const res = await fetch('/api/knowledge/upload', { method: 'POST', body: formData });
+            if (res.ok) { hideUpload(); loadItems(); }
+            else { alert('上传失败'); }
+        }
+
+        async function createNote() {
+            const title = document.getElementById('note-title').value.trim();
+            if (!title) { alert('请输入标题'); return; }
+            const body = {
+                title,
+                description: document.getElementById('note-content').value,
+                category: document.getElementById('note-category').value,
+                scope: document.getElementById('note-scope').value,
+                tags: [],
+            };
+            const res = await fetch('/api/knowledge/items', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+            if (res.ok) { hideCreateNote(); loadItems(); }
+        }
+
+        async function logout() { await fetch('/api/auth/logout', {method:'POST'}); window.location.href='/login'; }
+
+        loadItems();
+    </script>
+</body>
+</html>

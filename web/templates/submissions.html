@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧大脑 - 成果提交</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <nav class="bg-white shadow-sm p-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold flex items-center gap-2">
+                <span class="text-2xl">🧠</span><span>智慧大脑</span>
+            </h1>
+            <div class="flex items-center gap-4">
+                <a href="/" class="text-gray-600 hover:text-blue-600">聊天</a>
+                <a href="/dashboard" class="text-gray-600 hover:text-blue-600">看板</a>
+                <a href="/knowledge" class="text-gray-600 hover:text-blue-600">知识库</a>
+                <a href="/submissions" class="text-blue-600 font-medium">成果提交</a>
+                <a href="/settings" class="text-gray-600 hover:text-blue-600">设置</a>
+                <span class="text-sm text-gray-700 ml-2">{{ user.display_name }}</span>
+                <button onclick="logout()" class="text-sm text-red-500 hover:text-red-700">退出</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto p-4 max-w-6xl">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold text-gray-800">成果提交与审核</h2>
+            <div class="flex gap-2">
+                <select id="status-filter" onchange="loadSubmissions()" class="p-2 border rounded-lg text-sm">
+                    <option value="">全部状态</option>
+                    <option value="submitted">已提交</option>
+                    <option value="ai_reviewed">AI已审核</option>
+                    <option value="approved">已通过</option>
+                    <option value="rejected">已驳回</option>
+                </select>
+                <button onclick="showSubmit()" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">提交成果</button>
+            </div>
+        </div>
+
+        <!-- 统计卡片 -->
+        <div class="grid grid-cols-4 gap-4 mb-6">
+            <div class="bg-white rounded-lg shadow-sm p-4">
+                <div class="text-sm text-gray-500">总提交数</div>
+                <div class="text-2xl font-bold text-gray-800" id="stat-total">0</div>
+            </div>
+            <div class="bg-white rounded-lg shadow-sm p-4">
+                <div class="text-sm text-gray-500">待审核</div>
+                <div class="text-2xl font-bold text-yellow-600" id="stat-pending">0</div>
+            </div>
+            <div class="bg-white rounded-lg shadow-sm p-4">
+                <div class="text-sm text-gray-500">已通过</div>
+                <div class="text-2xl font-bold text-green-600" id="stat-approved">0</div>
+            </div>
+            <div class="bg-white rounded-lg shadow-sm p-4">
+                <div class="text-sm text-gray-500">已驳回</div>
+                <div class="text-2xl font-bold text-red-600" id="stat-rejected">0</div>
+            </div>
+        </div>
+
+        <!-- 提交列表 -->
+        <div class="space-y-4" id="submissions-list">
+            <div class="bg-white rounded-lg shadow-sm p-4 text-center text-gray-500">加载中...</div>
+        </div>
+    </div>
+
+    <!-- 提交弹窗 -->
+    <div id="submit-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 w-full max-w-lg mx-4">
+            <h3 class="text-lg font-bold mb-4">提交成果</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">关联任务</label>
+                    <select id="submit-task" class="w-full p-2 border rounded-lg"></select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">标题</label>
+                    <input id="submit-title" type="text" class="w-full p-2 border rounded-lg" placeholder="成果标题">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">描述</label>
+                    <textarea id="submit-desc" class="w-full p-2 border rounded-lg h-20" placeholder="简要描述"></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">内容（可粘贴文字成果）</label>
+                    <textarea id="submit-content" class="w-full p-2 border rounded-lg h-32" placeholder="粘贴成果内容..."></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">附件（可选）</label>
+                    <input id="submit-file" type="file" class="w-full p-2 border rounded-lg">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 mt-6">
+                <button onclick="hideSubmit()" class="px-4 py-2 bg-gray-300 rounded-lg hover:bg-gray-400">取消</button>
+                <button onclick="doSubmit()" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">提交</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 详情弹窗 -->
+    <div id="detail-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 w-full max-w-2xl mx-4 max-h-[80vh] overflow-y-auto">
+            <div class="flex justify-between items-start mb-4">
+                <h3 id="detail-title" class="text-lg font-bold"></h3>
+                <button onclick="hideDetail()" class="text-gray-400 hover:text-gray-600 text-xl">&times;</button>
+            </div>
+            <div id="detail-content"></div>
+        </div>
+    </div>
+
+    <!-- 审核弹窗 -->
+    <div id="review-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 w-full max-w-lg mx-4">
+            <h3 class="text-lg font-bold mb-4">人工审核</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">评分 (0-100)</label>
+                    <input id="review-score" type="number" min="0" max="100" class="w-full p-2 border rounded-lg" value="80">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">审核意见</label>
+                    <textarea id="review-comments" class="w-full p-2 border rounded-lg h-24" placeholder="输入审核意见"></textarea>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 mt-6">
+                <button onclick="hideReview()" class="px-4 py-2 bg-gray-300 rounded-lg hover:bg-gray-400">取消</button>
+                <button onclick="doReview(false)" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">驳回</button>
+                <button onclick="doReview(true)" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">通过</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentReviewId = null;
+
+        async function loadSubmissions() {
+            const status = document.getElementById('status-filter').value;
+            let url = '/api/submissions/items?';
+            if (status) url += `status=${status}`;
+
+            try {
+                const res = await fetch(url);
+                const items = await res.json();
+                renderSubmissions(items);
+                updateStats(items);
+            } catch (err) {
+                console.error('加载失败:', err);
+            }
+        }
+
+        function updateStats(items) {
+            document.getElementById('stat-total').textContent = items.length;
+            document.getElementById('stat-pending').textContent = items.filter(i => i.status === 'submitted' || i.status === 'ai_reviewed').length;
+            document.getElementById('stat-approved').textContent = items.filter(i => i.status === 'approved').length;
+            document.getElementById('stat-rejected').textContent = items.filter(i => i.status === 'rejected').length;
+        }
+
+        function getStatusBadge(s) {
+            const map = {
+                submitted: {label:'已提交', cls:'bg-yellow-100 text-yellow-800'},
+                ai_reviewed: {label:'AI已审核', cls:'bg-blue-100 text-blue-800'},
+                approved: {label:'已通过', cls:'bg-green-100 text-green-800'},
+                rejected: {label:'已驳回', cls:'bg-red-100 text-red-800'},
+                human_reviewed: {label:'已审核', cls:'bg-purple-100 text-purple-800'},
+            };
+            return map[s] || {label:s, cls:'bg-gray-100 text-gray-800'};
+        }
+
+        function renderSubmissions(items) {
+            const list = document.getElementById('submissions-list');
+            if (items.length === 0) {
+                list.innerHTML = '<div class="bg-white rounded-lg shadow-sm p-8 text-center text-gray-500">暂无提交</div>';
+                return;
+            }
+            list.innerHTML = items.map(item => {
+                const badge = getStatusBadge(item.status);
+                return `
+                <div class="bg-white rounded-lg shadow-sm p-4 hover:shadow-md transition-shadow">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1 cursor-pointer" onclick="showDetail(${item.id})">
+                            <h3 class="font-semibold text-gray-800">${item.title}</h3>
+                            <p class="text-gray-600 text-sm mt-1">${item.description || '无描述'}</p>
+                        </div>
+                        <div class="flex items-center gap-2 ml-4">
+                            <span class="px-2 py-1 text-xs rounded-full ${badge.cls}">${badge.label}</span>
+                            ${item.status === 'submitted' ? `<button onclick="triggerAI(${item.id})" class="px-3 py-1 text-xs bg-purple-600 text-white rounded hover:bg-purple-700">AI审核</button>` : ''}
+                            ${(item.status === 'ai_reviewed' || item.status === 'submitted') && '{{ user.role }}' !== 'member' ? `<button onclick="showReviewModal(${item.id})" class="px-3 py-1 text-xs bg-orange-600 text-white rounded hover:bg-orange-700">人工审核</button>` : ''}
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4 mt-3 text-sm text-gray-500">
+                        <span>提交时间: ${item.created_at ? item.created_at.split('T')[0] : '-'}</span>
+                        ${item.file_path ? '<span>📎 有附件</span>' : ''}
+                    </div>
+                    ${item.ai_review_result ? `
+                        <div class="mt-3 p-3 bg-blue-50 rounded-lg text-sm">
+                            <div class="font-medium text-blue-800 mb-1">AI审核结果</div>
+                            <div>总分: <strong>${item.ai_review_result.overall_score || '-'}</strong></div>
+                            ${item.ai_review_result.summary ? `<div class="mt-1 text-gray-600">${item.ai_review_result.summary}</div>` : ''}
+                        </div>
+                    ` : ''}
+                    ${item.human_review_result ? `
+                        <div class="mt-3 p-3 bg-green-50 rounded-lg text-sm">
+                            <div class="font-medium text-green-800 mb-1">人工审核结果</div>
+                            <div>评分: <strong>${item.human_review_result.score || '-'}</strong> | ${item.human_review_result.approved ? '✅ 通过' : '❌ 驳回'}</div>
+                            ${item.human_review_result.comments ? `<div class="mt-1 text-gray-600">${item.human_review_result.comments}</div>` : ''}
+                        </div>
+                    ` : ''}
+                </div>
+            `}).join('');
+        }
+
+        async function showDetail(id) {
+            const res = await fetch(`/api/submissions/items/${id}`);
+            const s = await res.json();
+            document.getElementById('detail-title').textContent = s.title;
+            let html = `
+                <div class="space-y-3">
+                    <div><span class="font-medium">状态:</span> <span class="px-2 py-1 text-xs rounded-full ${getStatusBadge(s.status).cls}">${getStatusBadge(s.status).label}</span></div>
+                    ${s.description ? `<div><span class="font-medium">描述:</span><p class="mt-1 text-gray-600">${s.description}</p></div>` : ''}
+                    ${s.content ? `<div><span class="font-medium">内容:</span><pre class="mt-1 text-gray-600 bg-gray-50 p-3 rounded whitespace-pre-wrap">${s.content}</pre></div>` : ''}
+                    ${s.ai_review_result ? `<div class="p-3 bg-blue-50 rounded"><span class="font-medium">AI审核:</span><pre class="mt-1 text-sm">${JSON.stringify(s.ai_review_result, null, 2)}</pre></div>` : ''}
+                    ${s.human_review_result ? `<div class="p-3 bg-green-50 rounded"><span class="font-medium">人工审核:</span><pre class="mt-1 text-sm">${JSON.stringify(s.human_review_result, null, 2)}</pre></div>` : ''}
+                </div>
+            `;
+            document.getElementById('detail-content').innerHTML = html;
+            document.getElementById('detail-modal').classList.remove('hidden');
+            document.getElementById('detail-modal').classList.add('flex');
+        }
+
+        function hideDetail() { document.getElementById('detail-modal').classList.add('hidden'); document.getElementById('detail-modal').classList.remove('flex'); }
+
+        async function showSubmit() {
+            const res = await fetch('/api/tasks/');
+            const tasks = await res.json();
+            const select = document.getElementById('submit-task');
+            select.innerHTML = tasks.map(t => `<option value="${t.id}">${t.title}</option>`).join('');
+            document.getElementById('submit-modal').classList.remove('hidden');
+            document.getElementById('submit-modal').classList.add('flex');
+        }
+        function hideSubmit() { document.getElementById('submit-modal').classList.add('hidden'); document.getElementById('submit-modal').classList.remove('flex'); }
+
+        async function doSubmit() {
+            const title = document.getElementById('submit-title').value.trim();
+            const taskId = document.getElementById('submit-task').value;
+            if (!title || !taskId) { alert('请填写标题并选择任务'); return; }
+
+            const fileInput = document.getElementById('submit-file');
+            if (fileInput.files.length > 0) {
+                const formData = new FormData();
+                formData.append('file', fileInput.files[0]);
+                formData.append('title', title);
+                formData.append('task_id', taskId);
+                formData.append('description', document.getElementById('submit-desc').value);
+                const res = await fetch('/api/submissions/upload', { method: 'POST', body: formData });
+                if (res.ok) { hideSubmit(); loadSubmissions(); }
+                else { alert('提交失败'); }
+            } else {
+                const body = {
+                    title,
+                    task_id: parseInt(taskId),
+                    description: document.getElementById('submit-desc').value,
+                    content: document.getElementById('submit-content').value,
+                };
+                const res = await fetch('/api/submissions/items', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+                if (res.ok) { hideSubmit(); loadSubmissions(); }
+                else { alert('提交失败'); }
+            }
+        }
+
+        async function triggerAI(id) {
+            const res = await fetch(`/api/submissions/${id}/ai-review`, { method: 'POST' });
+            if (res.ok) { loadSubmissions(); }
+            else { alert('AI审核失败'); }
+        }
+
+        function showReviewModal(id) {
+            currentReviewId = id;
+            document.getElementById('review-modal').classList.remove('hidden');
+            document.getElementById('review-modal').classList.add('flex');
+        }
+        function hideReview() { document.getElementById('review-modal').classList.add('hidden'); document.getElementById('review-modal').classList.remove('flex'); }
+
+        async function doReview(approved) {
+            const body = {
+                approved,
+                score: parseInt(document.getElementById('review-score').value),
+                comments: document.getElementById('review-comments').value,
+            };
+            const res = await fetch(`/api/submissions/${currentReviewId}/human-review`, {
+                method: 'POST',
+                headers: {'Content-Type':'application/json'},
+                body: JSON.stringify(body),
+            });
+            if (res.ok) { hideReview(); loadSubmissions(); }
+            else { alert('审核失败'); }
+        }
+
+        async function logout() { await fetch('/api/auth/logout', {method:'POST'}); window.location.href='/login'; }
+
+        loadSubmissions();
+    </script>
+</body>
+</html>

@@ -1,21 +1,16 @@
-# TeamBrain - 团队AI协作系统
+# 智慧大脑 TeamBrain v2.0
 
-一个以AI代理为核心的团队任务分配与管理系统，通过飞书与团队成员交互，实现智能任务分配、进度追踪和协作管理。
+> AI 驱动的团队协作 Agent - Web 版
 
 ## 功能特性
 
-- 🧠 **智能任务分配**: 主代理分析任务，根据成员技能自动分配
-- 👥 **子代理服务**: 每个成员有专属AI助手，解答任务疑问
-- 📊 **进度追踪**: 实时汇总任务进度，超时自动提醒
-- 💬 **飞书集成**: 通过飞书机器人无缝交互
-
-## 技术栈
-
-- Python 3.11+
-- FastAPI
-- SQLAlchemy + SQLite
-- 飞书 SDK (lark-oapi)
-- 支持通义千问 / DeepSeek
+- 🤖 **智能任务分配**：AI 分析任务并自动分配给合适的成员
+- 📊 **进度跟踪**：实时跟踪任务进度，自动生成报告
+- 🌐 **Web 界面**：聊天、任务看板、知识库、成果提交
+- 🔐 **用户认证**：账号密码登录，角色权限管理
+- 📚 **知识库系统**：公共知识库 + 个人知识库
+- ✅ **成果审核**：AI 初审 + 人工复核
+- 🧠 **持久记忆**：记住团队成员技能和历史任务
 
 ## 快速开始
 
@@ -25,61 +20,78 @@
 pip install -r requirements.txt
 ```
 
-### 2. 配置环境变量
+### 2. 配置环境
 
 ```bash
 cp .env.example .env
-# 编辑 .env 填入你的配置
+# 编辑 .env 填写 DEEPSEEK_API_KEY
 ```
 
-### 3. 初始化团队
+### 3. 初始化数据库
 
 ```bash
-python scripts/init_team.py
+python scripts/init_db.py
 ```
 
 ### 4. 启动服务
 
 ```bash
-python -m app.main
+python start.py
 ```
 
-### Docker 部署
+服务启动后访问 http://localhost:8080
 
-```bash
-docker-compose up -d
-```
+默认管理员账号：`admin` / `admin123`
 
-## 飞书配置
+## 页面说明
 
-1. 在飞书开放平台创建自建应用
-2. 开启机器人能力
-3. 设置事件订阅 URL: `https://your-domain/feishu/webhook`
-4. 订阅事件: `im.message.receive_v1`
+| 页面 | 路径 | 说明 |
+|------|------|------|
+| 登录 | /login | 用户登录页面 |
+| 聊天 | / | 与 AI 助手对话 |
+| 任务看板 | /dashboard | 查看和管理任务 |
+| 知识库 | /knowledge | 管理公共/个人知识库 |
+| 成果提交 | /submissions | 提交和审核成果 |
+| 设置 | /settings | 修改密码等 |
+| 用户管理 | /admin/users | 管理员专用 |
 
 ## 项目结构
 
 ```
 team-brain/
-├── app/
-│   ├── feishu/          # 飞书集成
-│   ├── agents/          # AI代理
-│   ├── core/            # 核心业务逻辑
-│   └── db/              # 数据库
-├── scripts/             # 初始化脚本
-├── data/                # 数据存储
-├── config.yaml          # 配置文件
-└── .env                 # 环境变量
+├── agent/                          # Agent 核心
+│   ├── config/                     # 配置管理
+│   ├── runtime/                    # 运行时
+│   └── workspace/                  # 工作区
+├── app/                            # 应用
+│   ├── api_auth.py                 # 认证 API
+│   ├── api_tasks.py                # 任务 API
+│   ├── api_knowledge.py            # 知识库 API
+│   ├── api_submissions.py          # 成果提交 API
+│   ├── auth.py                     # 认证模块
+│   └── db/                         # 数据库
+├── gateway/                        # 网关
+│   ├── server.py                   # 服务器
+│   ├── router.py                   # 消息路由
+│   └── channels/                   # 通道
+├── web/                            # Web 界面
+│   ├── routes.py                   # 路由
+│   └── templates/                  # 模板
+├── data/                           # 数据目录
+├── config.yaml                     # 配置文件
+├── Dockerfile                      # Docker 配置
+├── docker-compose.yml              # Docker Compose
+└── DEPLOY.md                       # 部署指南
 ```
 
-## 使用流程
+## Docker 部署
 
-1. 队长在飞书私聊主代理，描述任务
-2. 主代理分析任务，输出分工方案
-3. 队长确认后，任务自动分配给各成员
-4. 成员与子代理沟通获取详情、提问
-5. 完成后通知子代理，主代理更新进度
+```bash
+docker-compose up -d
+```
 
-## License
+详见 [DEPLOY.md](DEPLOY.md)
 
-MIT
+## 许可证
+
+MIT License

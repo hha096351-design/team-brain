@@ -1,51 +1,44 @@
+"""
+TeamBrain 智慧大脑 - 主入口
+
+使用新的 Gateway 架构
+"""
+
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from fastapi import FastAPI
-from contextlib import asynccontextmanager
 from loguru import logger
 
-from app.config import settings
-from app.db.database import init_db
-from app.feishu.webhook import router as feishu_router
+logger.remove()
+logger.add(
+    sys.stderr,
+    level="INFO",
+    format="<green>{time:YYYY-MM-DD HH:mm:ss}</green> | <level>{level: <8}</level> | <cyan>{name}</cyan>:<cyan>{function}</cyan>:<cyan>{line}</cyan> - <level>{message}</level>",
+)
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    logger.add(
-        sys.stderr,
-        level=settings.app.log_level.upper(),
-        format="{time:YYYY-MM-DD HH:mm:ss} | {level} | {message}",
+def main():
+    """主函数"""
+    import uvicorn
+    from agent.config.settings import get_settings
+
+    settings = get_settings()
+
+    logger.info("=" * 50)
+    logger.info("TeamBrain 智慧大脑 v2.0.0")
+    logger.info(f"端口: {settings.gateway.port}")
+    logger.info("=" * 50)
+
+    uvicorn.run(
+        "gateway.server:create_app",
+        host=settings.gateway.host,
+        port=settings.gateway.port,
+        reload=True,
+        factory=True,
     )
-    logger.info("TeamBrain starting...")
-    await init_db()
-    logger.info("Database initialized")
-    yield
-    logger.info("TeamBrain shutting down")
-
-
-app = FastAPI(title="TeamBrain", version="1.0.0", lifespan=lifespan)
-app.include_router(feishu_router, prefix="/feishu")
-
-
-@app.get("/")
-async def root():
-    return {"status": "ok", "service": "TeamBrain"}
-
-
-@app.get("/health")
-async def health():
-    return {"status": "healthy"}
 
 
 if __name__ == "__main__":
-    import uvicorn
-
-    uvicorn.run(
-        "app.main:app",
-        host=settings.app.host,
-        port=settings.app.port,
-        reload=True,
-    )
+    main()

@@ -1,12 +1,44 @@
+# TeamBrain 智慧大脑 - 依赖清单
+
+# Web 框架
 fastapi==0.109.0
 uvicorn[standard]==0.27.0
+
+# 数据库
 sqlalchemy==2.0.25
 aiosqlite==0.19.0
+
+# 数据验证
 pydantic==2.5.3
 pydantic-settings==2.1.0
+
+# 配置
 pyyaml==6.0.1
-httpx==0.26.0
-lark-oapi==1.2.0
 python-dotenv==1.0.0
+
+# HTTP 客户端
+httpx==0.26.0
+
+# 飞书 SDK (可选)
+lark-oapi==1.2.0
+
+# 日志
 loguru==0.7.2
+
+# Token 计数 (可选)
 tiktoken==0.5.2
+
+# WebSocket 支持
+websockets>=12.0
+
+# 模板引擎
+jinja2>=3.1.0
+
+# 文件上传
+python-multipart>=0.0.6
+
+# JWT 认证
+PyJWT>=2.8.0
+
+# 密码哈希
+bcrypt>=4.0.0

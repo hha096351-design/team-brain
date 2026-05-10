@@ -1,28 +1,82 @@
-# 飞书应用配置
-feishu:
-  app_id: "${FEISHU_APP_ID}"
-  app_secret: "${FEISHU_APP_SECRET}"
-  verification_token: "${FEISHU_VERIFICATION_TOKEN}"
-  encrypt_key: "${FEISHU_ENCRYPT_KEY}"
+# 智慧大脑 Agent 配置
 
-# LLM配置
+# Agent 配置
+agent:
+  workspace: "./agent/workspace"
+  name: "智慧大脑"
+  id: "teambrain"
+
+# LLM 配置
 llm:
-  provider: "deepseek"
+  provider: "deepseek"  # deepseek / dashscope
   model: "deepseek-chat"
   temperature: 0.7
   max_tokens: 4096
+  
+  providers:
+    deepseek:
+      base_url: "https://api.deepseek.com/v1"
+      api_key: "${DEEPSEEK_API_KEY}"
+    dashscope:
+      base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1"
+      api_key: "${DASHSCOPE_API_KEY}"
+
+# 网关配置
+gateway:
+  host: "0.0.0.0"
+  port: 8080
+
+# 通道配置
+channels:
+  feishu:
+    enabled: false
+    app_id: ""
+    app_secret: ""
+    verification_token: ""
+    encrypt_key: ""
+  
+  wecom:
+    enabled: false
+    corp_id: ""
+    agent_id: ""
+    secret: ""
+  
+  webchat:
+    enabled: true
+    path: "/chat"
 
 # 团队配置
 team:
-  captain_feishu_id: "${CAPTAIN_FEISHU_ID}"
+  captain_id: ""
 
-# 应用配置
-app:
-  host: "0.0.0.0"
-  port: 8080
-  log_level: "info"
+# 记忆配置
+memory:
+  backend: "sqlite"
+  daily_log: true
+  vector_search: false
+
+# 心跳配置
+heartbeat:
+  enabled: true
+  check_interval: 3600
+  quiet_hours:
+    start: "23:00"
+    end: "08:00"
+
+# 数据库配置
+database:
+  url: "sqlite+aiosqlite:///data/teambrain.db"
+
+# 日志配置
+logging:
+  level: "INFO"
+  file: "logs/teambrain.log"
 
 # 对话配置
 conversation:
   max_history: 20
   summary_threshold: 30
+
+# JWT 配置
+jwt:
+  secret_key: "${JWT_SECRET_KEY:-teambrain-secret-key-change-in-production}"
